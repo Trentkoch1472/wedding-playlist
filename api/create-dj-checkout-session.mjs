@@ -1,5 +1,6 @@
 // /api/create-dj-checkout-session.mjs
 import Stripe from 'stripe';
+import { liveStripeKeyBlocked, rejectLiveKeyOutsideProduction } from './_lib/stripeEnvGuard.mjs';
 
 const CANONICAL_DOMAIN = process.env.SITE_URL || 'https://swipedj.app';
 
@@ -18,6 +19,7 @@ export default async function handler(req, res) {
     const stripeKey = process.env.STRIPE_SECRET_KEY;
     const priceId = process.env.DJ_PRICE_ID;
     if (!stripeKey) throw new Error('Missing STRIPE_SECRET_KEY env var');
+    if (liveStripeKeyBlocked(stripeKey)) return rejectLiveKeyOutsideProduction(res);
     if (!priceId) throw new Error('Missing DJ_PRICE_ID env var');
 
     const stripe = new Stripe(stripeKey);

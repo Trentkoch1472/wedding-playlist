@@ -1,5 +1,6 @@
 // /api/create-checkout-session.mjs
 import Stripe from 'stripe';
+import { liveStripeKeyBlocked, rejectLiveKeyOutsideProduction } from './_lib/stripeEnvGuard.mjs';
 
 const CANONICAL_DOMAIN = process.env.SITE_URL || 'https://swipedj.app';
 const PRICE_ID = process.env.PRICE_ID;
@@ -26,6 +27,7 @@ export default async function handler(req, res) {
     if (!stripeKey) {
       throw new Error('Missing STRIPE_SECRET_KEY env var');
     }
+    if (liveStripeKeyBlocked(stripeKey)) return rejectLiveKeyOutsideProduction(res);
     
     if (!PRICE_ID) {
       throw new Error('Missing PRICE_ID env var');
